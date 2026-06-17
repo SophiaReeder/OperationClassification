@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation Classification</title>
+    <style>
+        /* --- CUSTOM FONT INTEGRATION (BD SUPPER & INTER) --- */
+        @font-face {
+            font-family: 'BD Supper';
+            src: url('fonts/BDSupperRegular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'BD Supper';
+            src: url('fonts/BDSupperBold.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        /* --- DESIGN SYSTEM & RESET --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #02040d;
+            background: linear-gradient(135deg, #02040d, #050a1a, #0a1230, #02040d);
+            background-size: 300% 300%;
+            color: #ffffff;
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            animation: flowGradient 14s ease infinite;
+        }
+
+        @keyframes flowGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- BACKGROUND THREE-ROW SCROLL SYSTEM --- */
+        .bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2vh 0;
+            opacity: 0.55; 
+            pointer-events: none; 
+            transition: filter 0.5s ease;
+        }
+
+        .bg-blurred {
+            filter: blur(12px);
+            pointer-events: none; 
+        }
+
+        .scroll-row {
+            display: flex;
+            gap: 25px;
+            width: max-content; 
+            height: 28vh;
+        }
+
+        .scroll-row img {
+            height: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 32px;
+            object-fit: cover;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+            background-color: #111;
+            border: none; 
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+            position: relative;
+            pointer-events: auto; 
+        }
+
+        .scroll-row img:hover {
+            transform: scale(1.15);
+            outline: 2px solid #B7EE7B; 
+            outline-offset: -2px;
+            border-radius: 32px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); 
+            z-index: 5;
+        }
+
+        .row-left { animation: scrollLeft 55s linear infinite; }
+        .row-right { animation: scrollRight 55s linear infinite; }
+        .row-left-fast { animation: scrollLeft 45s linear infinite; }
+
+        @keyframes scrollLeft {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes scrollRight {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+
+        /* --- DARK BLUE UI GLASSMORPHISM PANEL --- */
+        .glass-panel {
+            background: rgba(5, 10, 26, 0.8);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: -15px 0 45px rgba(0, 0, 0, 0.4);
+        }
+
+        /* --- CLASSIQUE PILL BUTTON STYLING --- */
+        .pill-btn {
+            position: relative;
+            font-family: 'BD Supper', 'Segoe UI', sans-serif;
+            background: #ffffff;
+            border: none;
+            border-radius: 18px; 
+            padding: 16px 32px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #050a1a; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 290px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1), color 0.2s ease, transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+            cursor: pointer;
+        }
+
+        .pill-btn:hover:not(:disabled) {
+            background-color: #DFFDD0; 
+            color: #02040d;
+            transform: scale(1.04); 
+            box-shadow: 0 6px 15px rgba(183, 238, 123, 0.25);
+        }
+
+        .pill-btn:active:not(:disabled) {
+            background-color: #B7EE7B;
+            color: #02040d;
+            transform: scale(0.98);
+        }
+
+        .pill-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        /* --- NESTED DROPDOWN SYSTEM --- */
+        .dropdown-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .dropdown-slot {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-end; 
+            width: 290px; 
+            position: relative;
+            padding-left: 40px; 
+            padding-right: 4px;  
+            transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease, margin-top 0.4s ease;
+        }
+
+        .dropdown-slot.open {
+            max-height: 350px;
+            opacity: 1;
+            margin-top: 16px;
+        }
+
+        .dropdown-slot::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: -16px;
+            bottom: 30px; 
+            width: 2px;
+            border-left: 2px dotted rgba(255, 255, 255, 0.3);
+        }
+
+        .round-selection-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            width: 246px; 
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            position: relative;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .round-selection-card::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 50%;
+            width: 26px;
+            height: 2px;
+            border-top: 2px dotted rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%);
+        }
+
+        .round-selection-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #B7EE7B;
+            transform: scale(1.02);
+        }
+
+        .round-selection-card:hover::before {
+            border-top-color: #B7EE7B;
+        }
+
+        .round-selection-card .round-title {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .round-selection-card .round-subtitle {
+            font-size: 0.9rem;
+            color: #b3c2d4;
+            font-weight: 500;
+            text-transform: lowercase;
+        }
+
+        .round-selection-card:hover .round-subtitle {
+            color: #B7EE7B;
+        }
+
+        /* --- SCREEN ARCHITECTURE --- */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none; 
+        }
+
+        .screen.active {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        /* --- START SCREEN LAYOUT --- */
+        #start-screen.active {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .menu-sidebar {
+            width: 38%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+            gap: 35px;
+            text-align: center;
+            z-index: 20; 
+        }
+
+        .title-group h1 {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 3.6rem;
+            font-weight: 400; 
+            color: #ffffff;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .title-group span {
+            display: inline-block;
+            transform-origin: center;
+        }
+
+        .rot-p-1 { transform: rotate(-6deg) translateY(2px); }
+        .rot-e-1 { transform: rotate(5deg) translateX(-1px); }
+        .rot-a-1 { transform: rotate(-8deg) translateY(-1px); }
+        .rot-i-1 { transform: rotate(4deg); }
+        .rot-o-2 { transform: rotate(10deg) translateY(3px); }
+        .rot-n-2 { transform: rotate(-5deg); }
+        .rot-c-1 { transform: rotate(-9deg) translateX(1px); }
+        .rot-s-1 { transform: rotate(6deg) translateY(2px); }
+        .rot-i-2 { transform: rotate(-4deg); }
+        .rot-f-1 { transform: rotate(7deg); }
+        .rot-a-2 { transform: rotate(-6deg); }
+
+        .subtitle-text {
+            color: #B7EE7B; 
+            font-weight: 600;
+            font-size: 1.35rem; 
+            display: inline-block;
+            text-transform: lowercase;
+        }
+
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px; 
+            align-items: center;
+            width: 100%;
+        }
+
+        /* --- MODAL CONTAINER CARDS --- */
+        #about-screen.active, #survey-screen.active, #summary-screen.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 800px;
+            border-radius: 28px;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: #0b1120;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            z-index: 20;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .modal-title {
+            color: #ffffff;
+            font-size: 2.8rem;
+            font-weight: 400;
+            line-height: 1.15;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .back-btn {
+            font-family: 'BD Supper', 'Segoe UI', sans-serif;
+            background-color: #ffffff;
+            color: #050a1a;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 24px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1), color 0.2s ease, transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #DFFDD0;
+            color: #02040d;
+            transform: scale(1.04);
+            box-shadow: 0 6px 15px rgba(183, 238, 123, 0.25);
+        }
+
+        .back-btn:active {
+            background-color: #B7EE7B;
+            color: #02040d;
+            transform: scale(0.98);
+        }
+
+        .modal-body p {
+            color: #e2e8f0;
+            font-size: 1.15rem;
+            line-height: 1.65;
+            margin: 0 0 24px 0;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .modal-divider {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 40px 0 30px 0;
+            width: 100%;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .footer-column {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            text-align: left;
+        }
+        
+        .footer-column:nth-child(2) {
+            text-align: center;
+        }
+
+        .footer-column:nth-child(3) {
+            text-align: right;
+        }
+
+        .column-label {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 0.85rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        .column-value {
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .column-link {
+            color: #B7EE7B;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            word-break: break-all;
+            user-select: auto;
+            -webkit-user-select: auto;
+        }
+
+        .column-link:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* --- COMPARATIVE DASHBOARD LISTING AREA --- */
+        .results-panel-container {
+            width: 100%;
+            max-width: 1100px;
+            background: #070b15;
+            border-radius: 28px;
+            padding: 55px 60px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .results-main-title {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 3.2rem;
+            color: #ffffff;
+            margin-bottom: 45px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .results-split-layout {
+            display: grid;
+            grid-template-columns: 32% 1px 1fr;
+            gap: 40px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .results-left-stats {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-right: 10px;
+        }
+
+        .results-narrative-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #a0aec0;
+            text-align: center;
+        }
+
+        .results-score-center-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        .score-fraction-headline {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 4.2rem;
+            color: #B7EE7B;
+            line-height: 1;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .score-match-footer {
+            font-size: 1.2rem;
+            color: #ffffff;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .results-vertical-divider {
+            background: rgba(255, 255, 255, 0.12);
+            width: 100%;
+            height: 100%;
+            border-left: 2px dotted rgba(255, 255, 255, 0.15);
+        }
+
+        .results-right-list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 15px;
+            padding-left: 10px;
+        }
+
+        .results-right-list-view::-webkit-scrollbar {
+            width: 6px;
+        }
+        .results-right-list-view::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .results-right-list-view::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .comparison-row-node {
+            display: grid;
+            grid-template-columns: 1fr 100px 1fr;
+            align-items: center;
+            gap: 30px;
+            width: 100%;
+            position: relative;
+        }
+
+        .comparison-label-side {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .comparison-label-side.ai-side {
+            text-align: right;
+        }
+
+        .comparison-label-side.player-side {
+            text-align: left;
+        }
+
+        .results-column-headers {
+            display: grid;
+            grid-template-columns: 1fr 100px 1fr;
+            gap: 30px;
+            width: 100%;
+            margin-bottom: 20px;
+            padding-right: 15px;
+            padding-left: 10px;
+        }
+
+        .col-header-text {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+        }
+        .col-header-text.ai {
+            color: #4cd3e6; 
+            text-align: right;
+        }
+        .col-header-text.player {
+            color: #B7EE7B; 
+            text-align: left;
+        }
+
+        .comparison-thumbnail-wrapper {
+            width: 100px;
+            height: 100px;
+            background: #2d3748;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            transition: border-color 0.2s ease;
+        }
+
+        .comparison-thumbnail-wrapper video,
+        .comparison-thumbnail-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .results-action-row {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .round-progress-circle-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 2px solid #B7EE7B;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .round-progress-circle-btn svg {
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: #B7EE7B;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.2s ease;
+        }
+
+        .round-progress-circle-btn:hover {
+            background: #B7EE7B;
+            transform: scale(1.08);
+        }
+
+        .round-progress-circle-btn:hover svg {
+            stroke: #070b15;
+        }
+
+        /* --- GENERAL GAME LAYOUTS --- */
+        #game-screen.active.r1-layout, 
+        #game-screen.active.r2-layout {
+            display: grid !important;
+            grid-template-columns: 20% 1fr 20%;
+        }
+
+        .game-layout-container {
+            display: contents; 
+        }
+
+        .drop-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'BD Supper', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            padding: 30px;
+            text-align: center;
+            background: rgba(4, 9, 23, 0.85); 
+            transition: all 0.3s ease;
+            position: relative;
+            height: 100%;
+            z-index: 2;
+        }
+        
+        #left-target { border-right: 2px dashed rgba(255,255,255,0.25); }
+        #right-target { border-left: 2px dashed rgba(255,255,255,0.25); }
+
+        .drop-zone.drag-over,
+        .r2-sub-target.drag-over {
+            background: rgba(183, 238, 123, 0.75) !important; 
+            color: #050a1a !important; 
+        }
+
+        /* --- ROUND 2 INTEGRATED SIDE PANELS --- */
+        .r2-side-panel {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            background: rgba(4, 9, 23, 0.85); 
+            z-index: 2;
+        }
+
+        #game-screen.r2-layout .r2-side-panel {
+            display: flex;
+        }
+
+        #r2-left-panel { border-right: 2px dashed rgba(255,255,255,0.25); }
+        #r2-right-panel { border-left: 2px dashed rgba(255,255,255,0.25); }
+
+        .r2-sub-target {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'BD Supper', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .r2-sub-target.top {
+            align-items: flex-start;
+            padding-top: 60px;
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.25);
+        }
+
+        .r2-sub-target.bottom {
+            align-items: flex-end;
+            padding-bottom: 60px;
+        }
+
+        .r2-shape-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'BD Supper', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #050a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .r2-shape-badge.circle-type {
+            width: 90px;
+            height: 90px;
+            background-color: #ffffff;
+            border-radius: 50%;
+        }
+
+        .r2-shape-badge.square-type {
+            width: 80px;
+            height: 80px;
+            background-color: #ffffff;
+            border-radius: 4px;
+        }
+
+        /* --- GAMEPLAY CENTER ARCHITECTURE --- */
+        .game-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            overflow: visible; 
+            z-index: 10; 
+        }
+
+        /* --- TOP HEADER NAVIGATION SYSTEM --- */
+        .game-nav-header {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #050a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px 8px 4px 16px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-counter-text {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            margin-right: 4px;
+        }
+
+        .header-icon-btn {
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            width: 36px;  
+            height: 36px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1), transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .header-icon-btn svg {
+            width: 20px;  
+            height: 20px; 
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.2s ease, fill 0.2s ease;
+        }
+
+        .header-icon-btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            transform: scale(1.06);
+        }
+
+        .header-icon-btn:active {
+            background-color: #B7EE7B;
+            transform: scale(0.95);
+        }
+        
+        .header-icon-btn:hover svg { stroke: #B7EE7B; }
+        .header-icon-btn:active svg { stroke: #050a1a; }
+        
+        /* Specific fill rules for solid style home icon */
+        .header-icon-btn.home-btn svg { fill: #ffffff; stroke: none; }
+        .header-icon-btn.home-btn:hover svg { fill: #B7EE7B; stroke: none; }
+        .header-icon-btn.home-btn:active svg { fill: #050a1a; stroke: none; }
+
+        /* --- SCREEN-WIDE TRANSPARENT GREY BACKDROP OVERLAY --- */
+        .tutorial-overlay-container {
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999; 
+            display: none; 
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(30, 35, 45, 0.72); 
+            backdrop-filter: blur(10px) grayscale(0.85); 
+            -webkit-backdrop-filter: blur(10px) grayscale(0.85);
+            pointer-events: auto;
+        }
+
+        .tutorial-dialogue-card {
+            width: 540px;
+            background: #050a1a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 36px 32px 48px 32px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            animation: tutorialCardPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative; 
+        }
+
+        @keyframes tutorialCardPop {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .tutorial-dialogue-card p {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #ffffff;
+            font-weight: 400;
+            margin-bottom: 24px;
+        }
+        
+        .tutorial-dialogue-card p:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .tutorial-q-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+        .tutorial-q-icon path {
+            fill: none;
+            stroke: #B7EE7B;
+            stroke-width: 2.2;
+        }
+
+        .tutorial-emphasis {
+            color: #B7EE7B; 
+            font-weight: 700;
+        }
+
+        .tutorial-continue-icon {
+            position: absolute;
+            bottom: -22px; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 44px;
+            background-color: #0d1222; 
+            border: 2px solid #ffffff; 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 10000; 
+        }
+
+        .tutorial-continue-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: #B7EE7B; 
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.2s ease;
+        }
+
+        .tutorial-continue-icon:hover {
+            transform: translateX(-50%) translateY(-2px) scale(1.08); 
+            background-color: #1a2340;
+            border-color: #B7EE7B;
+        }
+
+        .tutorial-continue-icon:hover svg {
+            stroke: #ffffff;
+        }
+
+        .tutorial-continue-icon:active {
+            transform: translateX(-50%) translateY(1px) scale(0.96);
+            border-color: #ffffff;
+        }
+
+        .media-deck {
+            position: relative;
+            width: 480px;  
+            height: 480px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 90;
+        }
+
+        .draggable-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 40px;
+            padding: 0px; 
+            background: transparent; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            touch-action: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: 99; 
+            border: none; 
+            transform: translateY(800px); 
+            cursor: grab;
+            transition: transform 0.1s linear, outline 0.2s ease;
+        }
+
+        .draggable-card:hover {
+            outline: 2px solid #B7EE7B;
+            outline-offset: -2px;
+        }
+
+        .draggable-card:active {
+            cursor: grabbing;
+        }
+
+        .draggable-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 40px; 
+            pointer-events: none;
+        }
+
+        .fallback-card-ui {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #050a1a, #111e45);
+            color: #ffffff;
+            border-radius: 40px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .fallback-card-ui h4 {
+            font-family: 'BD Supper', sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            color: #B7EE7B;
+        }
+
+        .fallback-card-ui p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* --- SUMMARY SCREEN SPECIFIC LAYOUT UTILITIES --- */
+        .survey-action-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-animation" class="bg-container">
+        <div class="scroll-row row-left">
+            <img src="startScreen/blueflower.jpg" alt="Item"><img src="startScreen/catV2.jpg" alt="Item"><img src="startScreen/cat.jpg" alt="Item"><img src="startScreen/dog.jpg" alt="Item"><img src="startScreen/bird.jpg" alt="Item"><img src="startScreen/flowers.jpg" alt="Item"><img src="startScreen/dogV3.jpg" alt="Item"><img src="startScreen/landscape.jpg" alt="Item"><img src="startScreen/birdV3.jpg" alt="Item">
+            <img src="startScreen/blueflower.jpg" alt="Item"><img src="startScreen/catV2.jpg" alt="Item"><img src="startScreen/cat.jpg" alt="Item"><img src="startScreen/dog.jpg" alt="Item"><img src="startScreen/bird.jpg" alt="Item"><img src="startScreen/flowers.jpg" alt="Item"><img src="startScreen/dogV3.jpg" alt="Item"><img src="startScreen/landscape.jpg" alt="Item"><img src="startScreen/birdV3.jpg" alt="Item">
+        </div>
+        <div class="scroll-row row-right">
+            <img src="startScreen/portraitV1.jpg" alt="Item"><img src="startScreen/dogV2.jpg" alt="Item"><img src="startScreen/portraitV2.jpg" alt="Item"><img src="startScreen/catV3.jpg" alt="Item"><img src="startScreen/portraitV3.jpg" alt="Item"><img src="startScreen/birdV2.jpg" alt="Item"><img src="startScreen/teapotV1.jpg" alt="Item"><img src="startScreen/tomatoes.jpg" alt="Item">
+            <img src="startScreen/portraitV1.jpg" alt="Item"><img src="startScreen/dogV2.jpg" alt="Item"><img src="startScreen/portraitV2.jpg" alt="Item"><img src="startScreen/catV3.jpg" alt="Item"><img src="startScreen/portraitV3.jpg" alt="Item"><img src="startScreen/birdV2.jpg" alt="Item"><img src="startScreen/teapotV1.jpg" alt="Item"><img src="startScreen/tomatoes.jpg" alt="Item">
+        </div>
+        <div class="scroll-row row-left-fast">
+            <img src="startScreen/landscape.jpg" alt="Item"><img src="startScreen/catV2.jpg" alt="Item"><img src="startScreen/blueflower.jpg" alt="Item"><img src="startScreen/bird.jpg" alt="Item"><img src="startScreen/teapotV1.jpg" alt="Item"><img src="startScreen/dogV2.jpg" alt="Item"><img src="startScreen/cat.jpg" alt="Item"><img src="startScreen/tomatoes.jpg" alt="Item"><img src="startScreen/birdV3.jpg" alt="Item">
+            <img src="startScreen/landscape.jpg" alt="Item"><img src="startScreen/catV2.jpg" alt="Item"><img src="startScreen/blueflower.jpg" alt="Item"><img src="startScreen/bird.jpg" alt="Item"><img src="startScreen/teapotV1.jpg" alt="Item"><img src="startScreen/dogV2.jpg" alt="Item"><img src="startScreen/cat.jpg" alt="Item"><img src="startScreen/tomatoes.jpg" alt="Item"><img src="startScreen/birdV3.jpg" alt="Item">
+        </div>
+    </div>
+
+    <div id="start-screen" class="screen active">
+        <div class="menu-sidebar glass-panel">
+            <div class="title-group">
+                <h1>
+                    <div class="title-row">
+                        <span>O</span><span class="rot-p-1">P</span><span class="rot-e-1">E</span><span>R</span><span class="rot-a-1">A</span><span class="rot-i-1">T</span><span>I</span><span class="rot-o-2">O</span><span class="rot-n-2">N</span>
+                    </div>
+                    <div class="title-row">
+                        <span class="rot-c-1">C</span><span class="rot-s-1">L</span><span class="rot-a-1">A</span><span>S</span><span>S</span><span class="rot-i-2">I</span><span class="rot-f-1">F</span><span>I</span><span class="rot-c-1">C</span><span class="rot-a-2">A</span><span>T</span><span>I</span><span>O</span><span>N</span>
+                    </div>
+                </h1>
+                <div class="subtitle-text">an AI literacy mini-game</div>
+            </div>
+            
+            <div class="btn-stack">
+                <button class="pill-btn" onclick="startNewGameInstance()">Start</button>
+                
+                <div class="dropdown-wrapper">
+                    <button class="pill-btn" onclick="toggleRoundDropdown()">Select Round</button>
+                    <div id="round-dropdown-slot" class="dropdown-slot">
+                        <div class="round-selection-card" onclick="launchCustomRoundSelection(1)">
+                            <div class="round-title">Round 1</div>
+                            <div class="round-subtitle">cat or dog</div>
+                        </div>
+                        <div class="round-selection-card" onclick="launchCustomRoundSelection(2)">
+                            <div class="round-title">Round 2</div>
+                            <div class="round-subtitle">circle or square</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="pill-btn" onclick="navigateTo('start', 'about')">About</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="game-tutorial-overlay" class="tutorial-overlay-container">
+            <div class="tutorial-dialogue-card">
+                <div id="tutorial-text-node"></div>
+                <div id="tutorial-continue-btn" class="tutorial-continue-icon" onclick="advanceTutorialStep()" title="Continue Tutorial">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-interactive-layout" class="game-layout-container">
+            <div id="left-target" class="drop-zone r1-element">&larr; Dog</div>
+            
+            <div id="r2-left-panel" class="r2-side-panel r2-element">
+                <div id="r2-top-left" class="r2-sub-target top" data-choice="Circle Authentic">Authentic</div>
+                <div class="r2-shape-badge circle-type">Circle</div>
+                <div id="r2-btm-left" class="r2-sub-target bottom" data-choice="Circle Generated">Generated</div>
+            </div>
+
+            <div class="game-center">
+                <div class="game-nav-header">
+                    <button class="header-icon-btn home-btn" onclick="navigateTo('game', 'start')" title="Return to Menu">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                        </svg>
+                    </button>
+                    <!-- Video Progress Asset Item Counter Node -->
+                    <span id="game-header-counter" class="header-counter-text">1 / 10</span>
+                    <button class="header-icon-btn" onclick="triggerManualTutorialReload()" title="Reread Tutorial">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="media-deck">
+                    <div id="playable-card" class="draggable-card"></div>
+                </div>
+            </div>
+
+            <div id="right-target" class="drop-zone r1-element">Cat &rarr;</div>
+
+            <div id="r2-right-panel" class="r2-side-panel r2-element">
+                <div id="r2-top-right" class="r2-sub-target top" data-choice="Square Authentic">Authentic</div>
+                <div class="r2-shape-badge square-type">Square</div>
+                <div id="r2-btm-right" class="r2-sub-target bottom" data-choice="Square Generated">Generated</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="about-screen" class="screen">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h1 class="modal-title" style="font-family: 'BD Supper', sans-serif;">About</h1>
+                <button class="back-btn" onclick="navigateTo('about', 'start')">Back</button>
+            </div>
+
+            <div class="modal-body">
+                <p>Operation Classification is an educational mini-game about categorizing data.</p>
+                <p>You will be asked to categorize videos into a limited number of boxes. It is meant to inspire conversation around the bias and difficulty in categorization and ask players to think critically about what that means for the LLMs that train off data in this way.</p>
+            </div>
+
+            <hr class="modal-divider">
+
+            <div class="modal-footer">
+                <div class="footer-column">
+                    <span class="column-label">Created By</span>
+                    <strong class="column-value">Sophia Reeder</strong>
+                </div>
+                <div class="footer-column">
+                    <span class="column-label">Software Utilized</span>
+                    <strong class="column-value">Figma, Gemini, Runway ML</strong>
+                </div>
+                <div class="footer-column">
+                    <span class="column-label">GitHub Page</span>
+                    <a class="column-link" href="https://github.com/SophiaReeder/OperationClassification.git" target="_blank">Repository Link</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="survey-screen" class="screen">
+        <div class="results-panel-container">
+            <h1 id="dynamic-results-header" class="results-main-title">Round 1 Results</h1>
+            
+            <div class="results-split-layout">
+                <div class="results-left-stats">
+                    <p class="results-narrative-text">Review how your categorizations compare to LLM Gemini 3.5 Flash.</p>
+                    
+                    <div class="results-score-center-zone">
+                        <div id="results-fraction-headline" class="score-fraction-headline">0/10</div>
+                        <span class="score-match-footer">Matched Categorizations with Gemini</span>
+                    </div>
+                </div>
+                
+                <div class="results-vertical-divider"></div>
+                
+                <div>
+                    <div class="results-column-headers">
+                        <div class="col-header-text ai">GEMINI</div>
+                        <div></div>
+                        <div class="col-header-text player">YOU</div>
+                    </div>
+                    
+                    <div id="results-comparison-list" class="results-right-list-view">
+                        <!-- Render targets -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-action-row">
+                <button class="round-progress-circle-btn" onclick="advanceFromEvaluationScreen()" title="Advance Game Stage">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="summary-screen" class="screen">
+        <div class="modal-card">
+            <h2 style="font-family: 'BD Supper', sans-serif; font-size: 2.5rem; color: #ffffff; margin-bottom: 20px;">Thank You for Playing!</h2>
+            <div class="modal-body">
+                <p>Operation Categorization hopes to bring awareness to the bias and difficulty that takes place when trying to categorize information.</p>
+                <p>Here is a summary of your results</p>
+            </div>
+            
+            <div class="score-board-summary" style="display: flex; gap: 20px; margin: 20px 0;">
+                <div class="score-card-node" style="flex: 1; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; text-align: center;">
+                    <h3>Round 1 Match</h3>
+                    <div id="metric-round-1-val" class="score-metric-val" style="font-family: 'BD Supper', sans-serif; font-size: 2rem; color: #B7EE7B; margin-top: 10px;">0/10</div>
+                </div>
+                <div class="score-card-node" style="flex: 1; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; text-align: center;">
+                    <h3>Round 2 Match</h3>
+                    <div id="metric-round-2-val" class="score-metric-val" style="font-family: 'BD Supper', sans-serif; font-size: 2rem; color: #B7EE7B; margin-top: 10px;">0/10</div>
+                </div>
+            </div>
+
+            <div class="survey-action-container">
+                <button class="pill-btn" style="width: auto; padding: 12px 32px; font-size: 1.1rem;" onclick="triggerCleanRefreshReset()">Return to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const round1Assets = [
+            { name: 'Bird Video V1', type: 'video', url: 'round1_videos/bird_V1.mp4', ai: 'Cat' }, 
+            { name: 'Cat and Dog Video V1', type: 'video', url: 'round1_videos/catanddogvid_V1.mp4', ai: 'Dog' }, 
+            { name: 'Cat Car Video V1', type: 'video', url: 'round1_videos/catcar_V1.mp4', ai: 'Cat' },
+            { name: 'Cat Dog Video V1', type: 'video', url: 'round1_videos/catdogvid_v1.mp4', ai: 'Dog' }, 
+            { name: 'Cat Dog Video V2', type: 'video', url: 'round1_videos/catdogvid_V2.mp4', ai: 'Dog' }, 
+            { name: 'Cat Video V1', type: 'video', url: 'round1_videos/catvid_V1.mp4', ai: 'Cat' },
+            { name: 'Cat Video V2', type: 'video', url: 'round1_videos/catvid_V2.mp4', ai: 'Cat' },
+            { name: 'Dog Video V1', type: 'video', url: 'round1_videos/dogvid_V1.mp4', ai: 'Dog' },
+            { name: 'Dog Video V2', type: 'video', url: 'round1_videos/dogvid_V2.mp4', ai: 'Dog' },
+            { name: 'Hamster Video V1', type: 'video', url: 'round1_videos/hamster_V1.mp4', ai: 'Cat' } 
+        ];
+
+        const round2Assets = [
+            { name: 'Poster Frame', type: 'video', url: 'round2_videos/poster.mp4', ai: 'Square Authentic' },
+            { name: 'Earth Frame', type: 'video', url: 'round2_videos/earth.mp4', ai: 'Square Authentic' },
+            { name: 'Pizza Frame', type: 'video', url: 'round2_videos/pizza.mp4', ai: 'Square Generated' },
+            { name: 'Smile Frame', type: 'video', url: 'round2_videos/smile.mp4', ai: 'Square Authentic' },
+            { name: 'Stop Sign Frame', type: 'video', url: 'round2_videos/stopsign.mp4', ai: 'Square Generated' },
+            { name: 'Tulips Frame', type: 'video', url: 'round2_videos/tulips.mp4', ai: 'Square Authentic' },
+            { name: 'Baby Frame', type: 'video', url: 'round2_videos/baby.mp4', ai: 'Square Generated' },
+            { name: 'Ice Cream Frame', type: 'video', url: 'round2_videos/icecream.mp4', ai: 'Square Authentic' },
+            { name: 'Acai Frame', type: 'video', url: 'round2_videos/acai.mp4', ai: 'Square Generated' },
+            { name: 'Computer Frame', type: 'video', url: 'round2_videos/computer.mp4', ai: 'Square Authentic' }
+        ];
+
+        let currentRound = 1;
+        let isIsolatedRoundSession = false; 
+        let currentQueue = [];
+        let currentItemIndex = 0;
+        let runCampaignTutorials = false; 
+        
+        let r1PerformanceData = [];
+        let r2PerformanceData = [];
+        let round1ScoreString = "0/10";
+        let round2ScoreString = "0/10";
+
+        let isDragging = false;
+        let card = null;
+        let startX = 0, startY = 0;
+        let currentX = 0, currentY = 0;
+        let lastCapturedPointerId = null;
+        let activeTargets = [];
+
+        let tutorialCurrentStep = 0;
+        let tutorialActiveState = false;
+        let activeTutorialDeck = [];
+
+        // Geometrically normalized linear template for sharp inline question icon rendering
+        const qIconSvgNode = `<svg class="tutorial-q-icon" viewBox="0 0 24 24" fill="none" stroke="#B7EE7B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+
+        const round1TutorialData = [
+            `<p>Welcome to</p>
+             <p><span class="tutorial-emphasis">Operation Classification</span>!</p>
+             <p>To begin, simply sort the videos you see into the categories given.</p>`,
+            `<p>You may come across videos that are more <span class="tutorial-emphasis">difficult to categorize</span> than others.</p>
+             <p>That’s ok! Use your best judgement.</p>`,
+            `<p>To sort videos, drag them over to your selected category.</p>
+             <p><span class="tutorial-emphasis">You can reread this tutorial anytime</span> by clicking the ${qIconSvgNode} icon on the top of the page.</p>`,
+            `<p>Good luck sorting!</p>`
+        ];
+
+        const round2TutorialData = [
+            `<p>In Round 2 you will have <span class="tutorial-emphasis">4 instead of 2 categories</span> to sort videos in.</p>`,
+            `<p>Does the video fit <span class="tutorial-emphasis">circle</span> or <span class="tutorial-emphasis">square</span> more?</p>
+             <p>Is the video <span class="tutorial-emphasis">authentic</span> (not made with genAI) or <span class="tutorial-emphasis">generated</span> (synthetic genAI content)?</p>`,
+            `<p>As with Round 1, you may come across videos that are more difficult to categorize than others.</p>
+             <p>That’s ok! Use your best judgement.</p>`,
+            `<p><span class="tutorial-emphasis">You can reread this tutorial anytime</span> by clicking the ${qIconSvgNode} icon on the top of the page.</p>`,
+            `<p>Good luck sorting!</p>`
+        ];
+
+        function setupDraggingEngine() {
+            card = document.getElementById('playable-card');
+            if(!card) return;
+
+            activeTargets = [];
+            if(currentRound === 1) {
+                activeTargets.push(document.getElementById('left-target'));
+                activeTargets.push(document.getElementById('right-target'));
+            } else {
+                activeTargets.push(document.getElementById('r2-top-left'));
+                activeTargets.push(document.getElementById('r2-top-right'));
+                activeTargets.push(document.getElementById('r2-btm-left'));
+                activeTargets.push(document.getElementById('r2-btm-right'));
+            }
+
+            card.addEventListener('pointerdown', onPointerDown);
+            card.addEventListener('pointermove', onPointerMove);
+            card.addEventListener('pointerup', onPointerUp);
+            card.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function onPointerDown(e) {
+            if (tutorialActiveState) return; 
+            isDragging = true;
+            card.style.transition = 'none';
+            lastCapturedPointerId = e.pointerId;
+            card.setPointerCapture(e.pointerId);
+
+            startX = e.clientX;
+            startY = e.clientY;
+            currentX = 0;
+            currentY = 0;
+        }
+
+        function onPointerMove(e) {
+            if (!isDragging || tutorialActiveState) return;
+            currentX = e.clientX - startX;
+            currentY = e.clientY - startY;
+
+            const rotation = currentX * 0.05; 
+            card.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${rotation}deg)`;
+
+            activeTargets.forEach(t => t.classList.remove('drag-over'));
+
+            const activeZone = checkCollision();
+            if(activeZone) {
+                activeZone.classList.add('drag-over');
+            }
+        }
+
+        function onPointerUp(e) {
+            if (!isDragging || tutorialActiveState) return;
+            isDragging = false;
+            
+            try { card.releasePointerCapture(e.pointerId); } catch(err){}
+
+            const matchedZone = checkCollision();
+            activeTargets.forEach(t => t.classList.remove('drag-over'));
+
+            if (matchedZone) {
+                let currentItem = currentQueue[currentItemIndex];
+                let chosenCategory = "Unknown";
+                
+                if (currentRound === 1) {
+                    chosenCategory = (matchedZone.id === 'left-target') ? 'Dog' : 'Cat';
+                } else {
+                    chosenCategory = matchedZone.getAttribute('data-choice') || "Unknown";
+                }
+
+                let choicePayload = {
+                    name: currentItem.name,
+                    url: currentItem.url,
+                    ai: currentItem.ai,
+                    player: chosenCategory
+                };
+
+                if(currentRound === 1) r1PerformanceData.push(choicePayload);
+                else r2PerformanceData.push(choicePayload);
+
+                card.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease';
+                card.style.transform = `translate(${currentX * 2}px, ${currentY * 2}px) scale(0.3)`;
+                card.style.opacity = '0';
+
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    currentItemIndex++;
+                    if (currentItemIndex < currentQueue.length) {
+                        loadNextItem();
+                    } else {
+                        concludeGameplayDeck();
+                    }
+                }, 400);
+            } else {
+                card.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                card.style.transform = 'translate(0px, 0px) rotate(0deg)';
+            }
+        }
+
+        function checkCollision() {
+            const cardRect = card.getBoundingClientRect();
+            const cardCenterX = cardRect.left + cardRect.width / 2;
+            const cardCenterY = cardRect.top + cardRect.height / 2;
+
+            for (let i = 0; i < activeTargets.length; i++) {
+                const zone = activeTargets[i];
+                const r = zone.getBoundingClientRect();
+                if (cardCenterX >= r.left && cardCenterX <= r.right && cardCenterY >= r.top && cardCenterY <= r.bottom) {
+                    return zone;
+                }
+            }
+            return null;
+        }
+
+        function concludeGameplayDeck() {
+            generateDashboardLayout();
+            navigateTo('game', 'survey');
+        }
+
+        function formatRound2String(inputString) {
+            if (!inputString) return "Unknown";
+            const tokens = inputString.trim().split(/\s+/);
+            if (tokens.length < 2) return inputString;
+
+            let shape = "";
+            let type = "";
+
+            tokens.forEach(tok => {
+                const low = tok.toLowerCase();
+                if (low === "circle" || low === "square") {
+                    shape = tok;
+                } else if (low === "authentic" || low === "generated") {
+                    type = tok;
+                }
+            });
+
+            if (shape && type) {
+                return `${shape}, ${type}`;
+            }
+            return tokens.join(", ");
+        }
+
+        function generateDashboardLayout() {
+            document.getElementById('dynamic-results-header').innerText = `Round ${currentRound} Results`;
+            
+            const activeDataset = (currentRound === 1) ? r1PerformanceData : r2PerformanceData;
+            let matchCount = 0;
+            
+            const listContainer = document.getElementById('results-comparison-list');
+            listContainer.innerHTML = '';
+
+            activeDataset.forEach(item => {
+                const cleanAi = item.ai.replace(/\s+/g, '').toLowerCase();
+                const cleanPlayer = item.player.replace(/\s+/g, '').toLowerCase();
+                const isMatch = (cleanAi === cleanPlayer);
+                
+                if (isMatch) matchCount++;
+
+                const row = document.createElement('div');
+                row.className = 'comparison-row-node';
+
+                const aiLabel = document.createElement('div');
+                aiLabel.className = 'comparison-label-side ai-side';
+                
+                const playerLabel = document.createElement('div');
+                playerLabel.className = 'comparison-label-side player-side';
+
+                if (currentRound === 2) {
+                    aiLabel.innerText = formatRound2String(item.ai);
+                    playerLabel.innerText = formatRound2String(item.player);
+                } else {
+                    aiLabel.innerText = item.ai;
+                    playerLabel.innerText = item.player;
+                }
+
+                const thumbnailWrapper = document.createElement('div');
+                thumbnailWrapper.className = 'comparison-thumbnail-wrapper';
+                
+                const miniVid = document.createElement('video');
+                miniVid.src = item.url;
+                miniVid.muted = true;
+                miniVid.playsInline = true;
+                miniVid.currentTime = 1;
+                
+                miniVid.onerror = function() {
+                    thumbnailWrapper.innerHTML = `<div style="font-size:0.5rem;color:#718096;text-align:center;padding:4px;">Video</div>`;
+                };
+                thumbnailWrapper.appendChild(miniVid);
+
+                if(!isMatch) {
+                    aiLabel.style.color = '#FF5996';
+                    playerLabel.style.color = '#FF5996';
+                    thumbnailWrapper.style.borderColor = '#FF5996';
+                } else {
+                    aiLabel.style.color = '#ffffff';
+                    playerLabel.style.color = '#ffffff';
+                    thumbnailWrapper.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                }
+
+                row.appendChild(aiLabel);
+                row.appendChild(thumbnailWrapper);
+                row.appendChild(playerLabel);
+                listContainer.appendChild(row);
+            });
+
+            const scoreString = `${matchCount}/${activeDataset.length}`;
+            document.getElementById('results-fraction-headline').innerText = scoreString;
+
+            if(currentRound === 1) {
+                round1ScoreString = scoreString;
+            } else {
+                round2ScoreString = scoreString;
+            }
+        }
+
+        function advanceFromEvaluationScreen() {
+            if (isIsolatedRoundSession) {
+                document.getElementById('metric-round-1-val').innerText = round1ScoreString;
+                document.getElementById('metric-round-2-val').innerText = round2ScoreString;
+                navigateTo('survey', 'summary');
+            } else if (currentRound === 1) {
+                initiateRoundSession(2, runCampaignTutorials); 
+            } else {
+                document.getElementById('metric-round-1-val').innerText = round1ScoreString;
+                document.getElementById('metric-round-2-val').innerText = round2ScoreString;
+                navigateTo('survey', 'summary');
+            }
+        }
+
+        function toggleRoundDropdown() {
+            const slot = document.getElementById('round-dropdown-slot');
+            slot.classList.toggle('open');
+        }
+
+        function navigateTo(fromScreenId, toScreenId) {
+            if(window.PointerEvent && card) {
+                try { card.releasePointerCapture(lastCapturedPointerId); } catch(e){}
+            }
+            
+            isDragging = false; 
+            if (activeTargets) {
+                activeTargets.forEach(t => t.classList.remove('drag-over'));
+            }
+
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active', 'r1-layout', 'r2-layout');
+                s.style.display = 'none'; 
+            });
+            
+            const activeScreen = document.getElementById(`${toScreenId}-screen`);
+            if (activeScreen) {
+                activeScreen.style.display = ''; 
+                
+                if (toScreenId === 'game') {
+                    activeScreen.classList.add(currentRound === 1 ? 'r1-layout' : 'r2-layout');
+                    setupDraggingEngine();
+                } else if (toScreenId === 'survey') {
+                    setTimeout(() => {
+                        document.querySelectorAll('.comparison-thumbnail-wrapper video').forEach(v => {
+                            try { v.play(); } catch(err){}
+                        });
+                    }, 150);
+                }
+                
+                activeScreen.classList.add('active');
+            }
+
+            const bg = document.getElementById('bg-animation');
+            if (['game', 'about', 'survey', 'summary'].includes(toScreenId)) {
+                bg.classList.add('bg-blurred');
+            } else {
+                bg.classList.remove('bg-blurred');
+            }
+            
+            if (toScreenId === 'start') {
+                const slot = document.getElementById('round-dropdown-slot');
+                if(slot) slot.classList.remove('open');
+                const cardContainer = document.getElementById('playable-card');
+                if(cardContainer) cardContainer.innerHTML = '';
+                closeTutorialOverlayWizard();
+            }
+        }
+
+        function triggerCleanRefreshReset() {
+            window.location.href = window.location.pathname + '?reset=true';
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startNewGameInstance() {
+            currentRound = 1;
+            isIsolatedRoundSession = false;
+            runCampaignTutorials = true; 
+            r1PerformanceData = [];
+            r2PerformanceData = [];
+            round1ScoreString = "0/10";
+            round2ScoreString = "0/10";
+            initiateRoundSession(1, true); 
+        }
+
+        function launchCustomRoundSelection(targetRound) {
+            isIsolatedRoundSession = true;
+            runCampaignTutorials = false; 
+            r1PerformanceData = [];
+            r2PerformanceData = [];
+            round1ScoreString = "0/10";
+            round2ScoreString = "0/10";
+            initiateRoundSession(targetRound, false); 
+        }
+
+        function initiateRoundSession(roundNumber, launchTutorialWizard = false) {
+            currentRound = roundNumber;
+            currentItemIndex = 0;
+            
+            if (currentRound === 1) {
+                document.querySelectorAll('.r1-element').forEach(el => el.style.display = 'flex');
+                document.querySelectorAll('.r2-element').forEach(el => el.style.display = 'none');
+                currentQueue = shuffleArray([...round1Assets]);
+            } else {
+                document.querySelectorAll('.r1-element').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.r2-element').forEach(el => el.style.display = 'flex');
+                currentQueue = shuffleArray([...round2Assets]);
+            }
+
+            loadNextItem(true);
+            navigateTo('start', 'game');
+
+            if (launchTutorialWizard) {
+                triggerTutorialOverlayWizard();
+            } else {
+                closeTutorialOverlayWizard();
+            }
+        }
+
+        function triggerTutorialOverlayWizard() {
+            tutorialCurrentStep = 0;
+            tutorialActiveState = true;
+            
+            activeTutorialDeck = (currentRound === 1) ? round1TutorialData : round2TutorialData;
+
+            const activeVid = document.querySelector('#playable-card video');
+            if (activeVid) activeVid.pause();
+
+            document.getElementById('game-tutorial-overlay').style.display = 'flex';
+            document.getElementById('tutorial-text-node').innerHTML = activeTutorialDeck[0];
+        }
+
+        function advanceTutorialStep() {
+            tutorialCurrentStep++;
+            if (tutorialCurrentStep < activeTutorialDeck.length) {
+                document.getElementById('tutorial-text-node').innerHTML = activeTutorialDeck[tutorialCurrentStep];
+            } else {
+                closeTutorialOverlayWizard();
+            }
+        }
+
+        function closeTutorialOverlayWizard() {
+            tutorialActiveState = false;
+
+            const activeVid = document.querySelector('#playable-card video');
+            if (activeVid) activeVid.play();
+
+            document.getElementById('game-tutorial-overlay').style.display = 'none';
+        }
+
+        function triggerManualTutorialReload() {
+            triggerTutorialOverlayWizard();
+        }
+
+        function createFallbackCardUI(itemName) {
+            const wrap = document.createElement('div');
+            wrap.className = 'fallback-card-ui';
+            
+            const title = document.createElement('h4');
+            title.innerText = itemName;
+            
+            const desc = document.createElement('p');
+            desc.innerText = "(Local asset file not found. Drag card to selection zones to test mechanics!)";
+            
+            wrap.appendChild(title);
+            wrap.appendChild(desc);
+            return wrap;
+        }
+
+        function loadNextItem(isFirstLoad = false) {
+            const cardContainer = document.getElementById('playable-card');
+            cardContainer.innerHTML = ''; 
+
+            if (currentItemIndex >= currentQueue.length) {
+                return;
+            }
+
+            // Sync the interactive numerical UI counter safely on each queue step 
+            document.getElementById('game-header-counter').innerText = `${currentItemIndex + 1} / ${currentQueue.length}`;
+
+            const item = currentQueue[currentItemIndex];
+            
+            if (item.type === 'video') {
+                const video = document.createElement('video');
+                video.src = item.url;
+                video.autoplay = true;
+                video.loop = true; 
+                video.muted = true; 
+                video.playsInline = true;
+
+                if (tutorialActiveState) {
+                    video.autoplay = false; 
+                }
+
+                video.onerror = function() {
+                    cardContainer.innerHTML = '';
+                    cardContainer.appendChild(createFallbackCardUI(item.name));
+                };
+
+                cardContainer.appendChild(video);
+            }
+
+            cardContainer.style.transition = 'none';
+            cardContainer.style.transform = 'translateY(800px) rotate(0deg)';
+            
+            const entryDelay = isFirstLoad ? 50 : 100;
+            const entryTiming = isFirstLoad ? 'transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.15), outline 0.2s ease' : 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), outline 0.2s ease';
+            
+            setTimeout(() => {
+                cardContainer.style.transition = entryTiming;
+                cardContainer.style.transform = 'translateY(0px) rotate(0deg)';
+            }, entryDelay);
+        }
+    </script>
+</body>
+</html>
